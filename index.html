@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Batalla Naval - Flota Especial</title>
+  <style>
+    :root {
+      --bg-page: #f7f8fc;
+      --card-bg: #ffffff;
+      --text-main: #22252a;
+      --text-muted: #5c6370;
+      --border-grid: #1e1e1e;
+      --header-pill: #e2e4e8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --grid-n: 10;
+      --cell-size: 34px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #f3f6fc 0%, #eef2f7 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 24px 28px 30px;
+      box-shadow: 0 12px 35px rgba(20, 30, 50, 0.08);
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #eceff4;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.3px;
+    }
+
+    .title-group p {
+      margin: 4px 0 0;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #eef1f6;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Barra de opciones de clase */
+    .options-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .option-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-group select,
+    .option-group input {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .option-group input {
+      width: 74px;
+      text-align: center;
+    }
+
+    /* Barra de barcos y controles */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #e6ebf2;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ships-selector {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ship-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 2px solid #d7dee8;
+      background: #fff;
+      padding: 7px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      font-weight: 700;
+      transition: 0.15s ease;
+    }
+
+    .ship-chip.selected {
+      border-color: var(--accent);
+      background: #eff6ff;
+      color: #1d4ed8;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.18);
+    }
+
+    .ship-chip.placed {
+      opacity: 0.52;
+      background: #f1f5f9;
+    }
+
+    .ship-chip.placed .ship-name {
+      text-decoration: line-through;
+    }
+
+    .mini-shape {
+      display: grid;
+      gap: 2px;
+    }
+
+    .mini-cell {
+      width: 8px;
+      height: 8px;
+      border-radius: 1.5px;
+      background: #dc2626;
+    }
+
+    .mini-cell.empty {
+      background: transparent;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid #d5dce6;
+      background: #fff;
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { background: #f1f5f9; }
+
+    .btn-rotate {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .btn-rotate:hover { background: #fef3c7; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-primary:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      background: #eef6ff;
+      border: 1px solid #cfe3ff;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1e3a8a;
+    }
+
+    .coord-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fff;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #dbeafe;
+      font-size: 0.86rem;
+      color: #1e293b;
+    }
+
+    .boards-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 42px;
+      align-items: flex-start;
+    }
+
+    .board-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .board-header {
+      width: calc(var(--grid-n) * var(--cell-size) + 6px);
+      margin-left: 28px;
+      background: var(--header-pill);
+      border-radius: 6px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .board-header .line {
+      flex: 1;
+      height: 1.5px;
+      background: #333;
+    }
+
+    .board-header span {
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: #1e1e1e;
+      white-space: nowrap;
+    }
+
+    .grid-with-coords {
+      display: grid;
+      grid-template-columns: 28px auto;
+      grid-template-rows: 26px auto;
+      user-select: none;
+    }
+
+    .col-labels {
+      grid-column: 2;
+      grid-row: 1;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-n), var(--cell-size));
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      align-items: center;
+    }
+
+    .row-labels {
+      grid-column: 1;
+      grid-row: 2;
+      display: grid;
+      grid-template-rows: repeat(var(--grid-n), var(--cell-size));
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      align-items: center;
+    }
+
+    .grid {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: repeat(var(--grid-n), var(--cell-size));
+      grid-template-rows: repeat(var(--grid-n), var(--cell-size));
+      border: 3px solid var(--border-grid);
+      background: #fff;
+    }
+
+    .cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      border: 1px solid #444;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 1.05rem;
+      transition: filter 0.12s ease;
+    }
+
+    .cell:hover {
+      filter: brightness(0.94);
+      z-index: 2;
+    }
+
+    .cell.has-ship::after {
+      content: "";
+      width: calc(var(--cell-size) * 0.68);
+      height: calc(var(--cell-size) * 0.68);
+      border-radius: 5px;
+      background: #dc2626;
+      border: 1.5px solid #991b1b;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .boards-wrapper.hide-ships .cell.has-ship::after {
+      display: none;
+    }
+
+    .cell.preview-valid {
+      outline: 2.5px solid #16a34a;
+      outline-offset: -3px;
+      background-color: rgba(34, 197, 94, 0.38) !important;
+    }
+
+    .cell.preview-invalid {
+      outline: 2.5px solid #dc2626;
+      outline-offset: -3px;
+      background-color: rgba(239, 68, 68, 0.38) !important;
+    }
+
+    .cell.mark-agua { background-color: #e0f2fe !important; }
+    .cell.mark-tocado { background-color: #fed7aa !important; }
+    .cell.mark-hundido { background-color: #fecaca !important; }
+
+    .marker-icon {
+      position: relative;
+      z-index: 3;
+      font-size: 1rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .cell.has-ship.mark-tocado::after,
+    .cell.has-ship.mark-hundido::after {
+      opacity: 0.32;
+    }
+
+    .legend {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      background: #f8fafc;
+      border: 1px solid #e6ebf2;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 0.87rem;
+      color: var(--text-muted);
+    }
+
+    .legend h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .legend ul {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 820px) {
+      :root { --cell-size: 29px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="title-group">
+        <h1>⚓ Batalla Naval — Flota Especial</h1>
+        <p>¡Barcos con formas reales! Buque de guerra (7), Submarino (6), Crucero (4) y Destructor (2).</p>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnModeManual" onclick="setMode('manual')">👥 Tablero Manual (Amigo)</button>
+        <button class="mode-btn" id="btnModeBot" onclick="setMode('bot')">🤖 vs Computadora</button>
+      </div>
+    </div>
+
+    <div class="options-bar">
+      <div class="option-group">
+        <label for="gridSizeSelect">📐 Tamaño:</label>
+        <select id="gridSizeSelect" onchange="changeBoardConfig()">
+          <option value="10">10 × 10 (Clásico)</option>
+          <option value="8">8 × 8 (Partida rápida)</option>
+        </select>
+      </div>
+      <div class="option-group">
+        <label for="axisModeSelect">🔢 Coordenadas:</label>
+        <select id="axisModeSelect" onchange="changeBoardConfig()">
+          <option value="0-9">Del 0 al 9</option>
+          <option value="11-99">Números del 11 al 99 (Práctica)</option>
+        </select>
+      </div>
+      <div class="option-group" id="seedGroup" style="display:none;">
+        <label for="seedInput">🔑 Código compartido:</label>
+        <input type="number" id="seedInput" value="123" min="1" max="9999" onchange="changeBoardConfig()" />
+        <span style="font-weight:400; color:#64748b; font-size:0.8rem;">(pon el mismo código que tu amigo)</span>
+      </div>
+    </div>
+
+    <div class="controls-panel">
+      <div class="ships-selector" id="shipsSelector"></div>
+      <div class="action-buttons">
+        <button class="btn btn-rotate" onclick="rotateShip()">🔄 Girar 90° (R / Clic derecho)</button>
+        <button class="btn" onclick="randomizeMyShips()">🎲 Aleatorio</button>
+        <button class="btn" onclick="toggleHideShips()" id="btnHide">👁️ Ocultar barcos</button>
+        <button class="btn" onclick="resetGame()">🗑️ Reiniciar</button>
+        <button class="btn btn-primary" id="btnStartBot" onclick="startBotMatch()" style="display:none;">🚀 ¡Empezar Partida!</button>
+      </div>
+    </div>
+
+    <div class="status-banner">
+      <span id="statusText">Elige un barco y colócalo en "MI FLOTA".</span>
+      <span class="coord-readout" id="coordReadout">Coordenada: —</span>
+    </div>
+
+    <div class="boards-wrapper" id="boardsWrapper">
+      <div class="board-section">
+        <div class="board-header">
+          <div class="line"></div>
+          <span>MI FLOTA</span>
+          <div class="line"></div>
+        </div>
+        <div class="grid-with-coords">
+          <div class="col-labels" id="myCols"></div>
+          <div class="row-labels" id="myRows"></div>
+          <div class="grid" id="myGrid"></div>
+        </div>
+      </div>
+
+      <div class="board-section">
+        <div class="board-header">
+          <div class="line"></div>
+          <span>LA FLOTA ENEMIGA</span>
+          <div class="line"></div>
+        </div>
+        <div class="grid-with-coords">
+          <div class="col-labels" id="enemyCols"></div>
+          <div class="row-labels" id="enemyRows"></div>
+          <div class="grid" id="enemyGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <div>
+        <h3>🛶 Cómo girar y colocar barcos</h3>
+        <ul>
+          <li>Pulsa <b>🔄 Girar 90°</b>, la tecla <b>R</b> o haz <b>clic derecho</b> sobre el tablero para rotar el barco en 4 direcciones.</li>
+          <li>Si te equivocas, haz clic en el botón del barco arriba para quitarlo y volver a ponerlo.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>🎲 Cómo jugar</h3>
+        <ul>
+          <li>En <b>Modo Manual</b>: clic en <b>LA FLOTA ENEMIGA</b> marca 💧 Agua → 🔥 Tocado → 💥 Hundido → Vacío.</li>
+          <li>Clic en <b>MI FLOTA</b> (cuando termines de poner tus barcos) marca los disparos de tu rival.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>🔢 Práctica de números (11–99)</h3>
+        <ul>
+          <li>Activa arriba <b>Números del 11 al 99</b> y escribe el mismo <b>Código compartido</b> que tu amigo para practicar números grandes en español.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ROW_COLORS = [
+      ["#bfe8ff", "#99daff"],
+      ["#a8f59a", "#c7fcbd"],
+      ["#ffc2dc", "#ff9ec7"],
+      ["#fff296", "#fff7ba"],
+      ["#ebb8ff", "#df99ff"],
+      ["#ff7b73", "#ff9994"],
+      ["#ffd6a5", "#ffbf75"],
+      ["#b59b87", "#c7b19f"],
+      ["#b8c4ff", "#94a6ff"],
+      ["#ccff80", "#dfffad"]
+    ];
+
+    // Definición exacta de las 4 formas de barcos de la imagen
+    const SHIP_DEFS = [
+      {
+        id: "buque",
+        name: "Buque de guerra",
+        base: [[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1]] // 7 casillas
+      },
+      {
+        id: "submarino",
+        name: "Submarino",
+        base: [[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]] // 6 casillas
+      },
+      {
+        id: "crucero",
+        name: "Crucero",
+        base: [[1,0],[0,1],[1,1],[2,1]] // 4 casillas
+      },
+      {
+        id: "destructor",
+        name: "Destructor",
+        base: [[0,0],[1,0]] // 2 casillas
+      }
+    ];
+
+    let gridSize = 10;
+    let axisMode = "0-9";
+    let colLabels = [];
+    let rowLabels = [];
+
+    let mode = "manual";
+    let rotation = 0; // 0, 1, 2, 3 (90 grados cada uno)
+    let selectedShipId = "buque";
+    let hideShips = false;
+
+    let myShips = []; // [{ id, name, size, cells, hits }]
+    let myMarks = [];
+    let enemyMarks = [];
+
+    let botShips = [];
+    let botStarted = false;
+    let gameOver = false;
+    let playerTurn = true;
+    let botTargetsQueue = [];
+    let lastHover = null;
+
+    function createEmptyMatrix(val) {
+      return Array.from({ length: gridSize }, () => Array(gridSize).fill(val));
+    }
+
+    // Generador determinista para que ambos jugadores tengan los mismos números 11-99 con el mismo código
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function computeAxisLabels() {
+      if (axisMode === "0-9") {
+        colLabels = Array.from({ length: gridSize }, (_, i) => i);
+        rowLabels = Array.from({ length: gridSize }, (_, i) => i);
+      } else {
+        const seedVal = parseInt(document.getElementById("seedInput").value, 10) || 123;
+        const rng = mulberry32(seedVal + gridSize * 1000);
+        const pool = Array.from({ length: 89 }, (_, i) => i + 11); // 11..99
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        colLabels = pool.slice(0, gridSize);
+        rowLabels = pool.slice(gridSize, gridSize * 2);
+      }
+    }
+
+    function initLabels() {
+      computeAxisLabels();
+      ["myCols", "enemyCols"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        colLabels.forEach(lbl => {
+          const d = document.createElement("div");
+          d.textContent = lbl;
+          el.appendChild(d);
+        });
+      });
+      ["myRows", "enemyRows"].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = "";
+        rowLabels.forEach(lbl => {
+          const d = document.createElement("div");
+          d.textContent = lbl;
+          el.appendChild(d);
+        });
+      });
+    }
+
+    function getRotatedOffsets(baseOffsets, rot) {
+      let coords = baseOffsets.map(([x, y]) => [x, y]);
+      for (let r = 0; r < rot % 4; r++) {
+        coords = coords.map(([x, y]) => [-y, x]);
+      }
+      const minX = Math.min(...coords.map(c => c[0]));
+      const minY = Math.min(...coords.map(c => c[1]));
+      return coords.map(([x, y]) => [x - minX, y - minY]);
+    }
+
+    function buildMiniShapeHTML(offsets) {
+      const maxX = Math.max(...offsets.map(c => c[0]));
+      const maxY = Math.max(...offsets.map(c => c[1]));
+      const cols = maxX + 1;
+      const rows = maxY + 1;
+      const set = new Set(offsets.map(([x, y]) => `${x},${y}`));
+
+      let html = `<div class="mini-shape" style="grid-template-columns:repeat(${cols},8px);grid-template-rows:repeat(${rows},8px);">`;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          html += `<div class="mini-cell ${set.has(`${x},${y}`) ? "" : "empty"}"></div>`;
+        }
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    function renderShipSelector() {
+      const container = document.getElementById("shipsSelector");
+      container.innerHTML = "";
+
+      SHIP_DEFS.forEach(def => {
+        const isPlaced = myShips.some(s => s.id === def.id);
+        const btn = document.createElement("button");
+        btn.className = "ship-chip";
+        if (selectedShipId === def.id && !isPlaced) btn.classList.add("selected");
+        if (isPlaced) btn.classList.add("placed");
+
+        const rotToShow = selectedShipId === def.id ? rotation : 0;
+        const offsets = getRotatedOffsets(def.base, rotToShow);
+        btn.innerHTML = `${buildMiniShapeHTML(offsets)} <span class="ship-name">${def.name} (${def.base.length})</span>`;
+
+        btn.onclick = () => {
+          if (isPlaced) {
+            if (mode === "bot" && botStarted) return;
+            myShips = myShips.filter(s => s.id !== def.id);
+          }
+          selectedShipId = def.id;
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+
+      const allPlaced = myShips.length === SHIP_DEFS.length;
+      const startBtn = document.getElementById("btnStartBot");
+      startBtn.style.display = mode === "bot" && !botStarted ? "inline-block" : "none";
+      startBtn.disabled = !allPlaced;
+    }
+
+    function getShipCellsAt(x, y, shipDef, rot) {
+      const offsets = getRotatedOffsets(shipDef.base, rot);
+      return offsets.map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+    }
+
+    function isValidPlacement(cells, existingShips) {
+      for (const c of cells) {
+        if (c.x < 0 || c.x >= gridSize || c.y < 0 || c.y >= gridSize) return false;
+        for (const ship of existingShips) {
+          if (ship.cells.some(sc => sc.x === c.x && sc.y === c.y)) return false;
+        }
+      }
+      return true;
+    }
+
+    function renderGrids() {
+      const myGridEl = document.getElementById("myGrid");
+      const enemyGridEl = document.getElementById("enemyGrid");
+      myGridEl.innerHTML = "";
+      enemyGridEl.innerHTML = "";
+
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const myCell = document.createElement("div");
+          myCell.className = "cell";
+          myCell.style.backgroundColor = ROW_COLORS[y % 10][(x + y) % 2];
+
+          const hasShip = myShips.some(s => s.cells.some(c => c.x === x && c.y === y));
+          if (hasShip) myCell.classList.add("has-ship");
+
+          applyMarkVisual(myCell, myMarks[y][x]);
+
+          myCell.addEventListener("mouseenter", () => {
+            lastHover = { x, y };
+            updateCoordReadout(x, y);
+            showPlacementPreview(x, y);
+          });
+          myCell.addEventListener("mouseleave", () => {
+            lastHover = null;
+            clearPlacementPreview();
+          });
+          myCell.addEventListener("click", () => handleMyCellClick(x, y));
+          myCell.addEventListener("contextmenu", e => {
+            e.preventDefault();
+            rotateShip();
+          });
+
+          myGridEl.appendChild(myCell);
+
+          const enemyCell = document.createElement("div");
+          enemyCell.className = "cell";
+          enemyCell.style.backgroundColor = "#ffffff";
+
+          applyMarkVisual(enemyCell, enemyMarks[y][x]);
+
+          enemyCell.addEventListener("mouseenter", () => updateCoordReadout(x, y));
+          enemyCell.addEventListener("click", () => handleEnemyCellClick(x, y));
+
+          enemyGridEl.appendChild(enemyCell);
+        }
+      }
+    }
+
+    function applyMarkVisual(cell, mark) {
+      if (mark === 1) {
+        cell.classList.add("mark-agua");
+        cell.innerHTML = `<span class="marker-icon">💧</span>`;
+      } else if (mark === 2) {
+        cell.classList.add("mark-tocado");
+        cell.innerHTML = `<span class="marker-icon">🔥</span>`;
+      } else if (mark === 3) {
+        cell.classList.add("mark-hundido");
+        cell.innerHTML = `<span class="marker-icon">💥</span>`;
+      }
+    }
+
+    function updateCoordReadout(x, y) {
+      document.getElementById("coordReadout").textContent =
+        `Coordenada: ${colLabels[x]} horizontal, ${rowLabels[y]} vertical`;
+    }
+
+    function showPlacementPreview(x, y) {
+      if (myShips.some(s => s.id === selectedShipId)) return;
+      if (mode === "bot" && botStarted) return;
+
+      const def = SHIP_DEFS.find(d => d.id === selectedShipId);
+      if (!def) return;
+
+      const cells = getShipCellsAt(x, y, def, rotation);
+      const valid = isValidPlacement(cells, myShips);
+
+      cells.forEach(c => {
+        if (c.x >= 0 && c.x < gridSize && c.y >= 0 && c.y < gridSize) {
+          const idx = c.y * gridSize + c.x;
+          const el = document.getElementById("myGrid").children[idx];
+          if (el) el.classList.add(valid ? "preview-valid" : "preview-invalid");
+        }
+      });
+    }
+
+    function clearPlacementPreview() {
+      const cells = document.getElementById("myGrid").children;
+      for (const el of cells) {
+        el.classList.remove("preview-valid", "preview-invalid");
+      }
+    }
+
+    function handleMyCellClick(x, y) {
+      const alreadyPlaced = myShips.some(s => s.id === selectedShipId);
+
+      if (!alreadyPlaced && !(mode === "bot" && botStarted)) {
+        const def = SHIP_DEFS.find(d => d.id === selectedShipId);
+        const cells = getShipCellsAt(x, y, def, rotation);
+        if (!isValidPlacement(cells, myShips)) {
+          setStatus("⚠️ Ahí no cabe o choca con otro barco. Prueba girar con 🔄 o moverte.");
+          return;
+        }
+
+        myShips.push({
+          id: def.id,
+          name: def.name,
+          size: def.base.length,
+          cells,
+          hits: new Set()
+        });
+
+        const next = SHIP_DEFS.find(d => !myShips.some(s => s.id === d.id));
+        if (next) {
+          selectedShipId = next.id;
+          setStatus(`✅ ${def.name} colocado. Ahora coloca: ${next.name}.`);
+        } else {
+          setStatus(
+            mode === "manual"
+              ? "✅ ¡Flota lista! Ya pueden empezar a decir coordenadas."
+              : "✅ ¡Flota lista! Pulsa '¡Empezar Partida!'."
+          );
+        }
+        renderAll();
+        return;
+      }
+
+      if (mode === "manual" && myShips.length === SHIP_DEFS.length) {
+        myMarks[y][x] = (myMarks[y][x] + 1) % 4;
+        renderGrids();
+      }
+    }
+
+    function handleEnemyCellClick(x, y) {
+      const coordTxt = `${colLabels[x]} horiz, ${rowLabels[y]} vert`;
+
+      if (mode === "manual") {
+        enemyMarks[y][x] = (enemyMarks[y][x] + 1) % 4;
+        const labels = ["Marca borrada", "¡Agua! 💧", "¡Tocado! 🔥", "¡Hundido! 💥"];
+        setStatus(`(${coordTxt}): ${labels[enemyMarks[y][x]]}`);
+        renderGrids();
+        return;
+      }
+
+      if (!botStarted) {
+        setStatus("⚠️ Primero coloca tus 4 barcos y pulsa '¡Empezar Partida!'.");
+        return;
+      }
+      if (gameOver || !playerTurn) return;
+      if (enemyMarks[y][x] !== 0) return;
+
+      const hitShip = botShips.find(s => s.cells.some(c => c.x === x && c.y === y));
+      if (!hitShip) {
+        enemyMarks[y][x] = 1;
+        setStatus(`Disparaste a (${coordTxt}): ¡Agua! 💧 Turno de la computadora...`);
+      } else {
+        hitShip.hits.add(`${x},${y}`);
+        if (hitShip.hits.size === hitShip.size) {
+          hitShip.cells.forEach(c => (enemyMarks[c.y][c.x] = 3));
+          setStatus(`Disparaste a (${coordTxt}): 💥 ¡HUNDISTE su ${hitShip.name}!`);
+        } else {
+          enemyMarks[y][x] = 2;
+          setStatus(`Disparaste a (${coordTxt}): 🔥 ¡TOCADO!`);
+        }
+      }
+
+      renderGrids();
+
+      if (botShips.every(s => s.hits.size === s.size)) {
+        gameOver = true;
+        setStatus("🏆 ¡FELICIDADES! Hundiste toda la flota enemiga. ¡Ganaste!");
+        return;
+      }
+
+      playerTurn = false;
+      setTimeout(botTurn, 550);
+    }
+
+    function botTurn() {
+      if (gameOver) return;
+
+      let target = null;
+      while (botTargetsQueue.length > 0) {
+        const candidate = botTargetsQueue.shift();
+        if (
+          candidate.x >= 0 && candidate.x < gridSize &&
+          candidate.y >= 0 && candidate.y < gridSize &&
+          myMarks[candidate.y][candidate.x] === 0
+        ) {
+          target = candidate;
+          break;
+        }
+      }
+
+      if (!target) {
+        const available = [];
+        for (let y = 0; y < gridSize; y++) {
+          for (let x = 0; x < gridSize; x++) {
+            if (myMarks[y][x] === 0) available.push({ x, y });
+          }
+        }
+        target = available[Math.floor(Math.random() * available.length)];
+      }
+
+      const { x, y } = target;
+      const coordTxt = `${colLabels[x]} horiz, ${rowLabels[y]} vert`;
+      const hitShip = myShips.find(s => s.cells.some(c => c.x === x && c.y === y));
+
+      if (!hitShip) {
+        myMarks[y][x] = 1;
+        setStatus(`La computadora disparó a (${coordTxt}): ¡Agua! 💧 Tu turno.`);
+      } else {
+        hitShip.hits.add(`${x},${y}`);
+        if (hitShip.hits.size === hitShip.size) {
+          hitShip.cells.forEach(c => (myMarks[c.y][c.x] = 3));
+          setStatus(`La computadora disparó a (${coordTxt}): 💥 ¡Hundió tu ${hitShip.name}! Tu turno.`);
+        } else {
+          myMarks[y][x] = 2;
+          setStatus(`La computadora disparó a (${coordTxt}): 🔥 ¡Tocado! Tu turno.`);
+          botTargetsQueue.push(
+            { x: x + 1, y }, { x: x - 1, y },
+            { x, y: y + 1 }, { x, y: y - 1 }
+          );
+        }
+      }
+
+      renderGrids();
+
+      if (myShips.every(s => s.hits.size === s.size)) {
+        gameOver = true;
+        setStatus("💀 La computadora hundió todos tus barcos. ¡Inténtalo de nuevo!");
+        return;
+      }
+
+      playerTurn = true;
+    }
+
+    function generateRandomFleet() {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const fleet = [];
+        let okAll = true;
+        for (const def of SHIP_DEFS) {
+          let placed = false;
+          for (let tries = 0; tries < 300; tries++) {
+            const rot = Math.floor(Math.random() * 4);
+            const x = Math.floor(Math.random() * gridSize);
+            const y = Math.floor(Math.random() * gridSize);
+            const cells = getShipCellsAt(x, y, def, rot);
+            if (isValidPlacement(cells, fleet)) {
+              fleet.push({
+                id: def.id,
+                name: def.name,
+                size: def.base.length,
+                cells,
+                hits: new Set()
+              });
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) { okAll = false; break; }
+        }
+        if (okAll) return fleet;
+      }
+      return [];
+    }
+
+    function randomizeMyShips() {
+      if (mode === "bot" && botStarted) return;
+      myShips = generateRandomFleet();
+      setStatus("✅ Barcos colocados aleatoriamente.");
+      renderAll();
+    }
+
+    function startBotMatch() {
+      if (myShips.length < SHIP_DEFS.length) return;
+      botShips = generateRandomFleet();
+      botStarted = true;
+      gameOver = false;
+      playerTurn = true;
+      botTargetsQueue = [];
+      myMarks = createEmptyMatrix(0);
+      enemyMarks = createEmptyMatrix(0);
+      setStatus("🚀 ¡Partida iniciada! Haz clic en LA FLOTA ENEMIGA para disparar.");
+      renderAll();
+    }
+
+    function rotateShip() {
+      rotation = (rotation + 1) % 4;
+      renderShipSelector();
+      clearPlacementPreview();
+      if (lastHover) showPlacementPreview(lastHover.x, lastHover.y);
+    }
+
+    function toggleHideShips() {
+      hideShips = !hideShips;
+      document.getElementById("boardsWrapper").classList.toggle("hide-ships", hideShips);
+      document.getElementById("btnHide").textContent = hideShips
+        ? "👁️ Mostrar barcos"
+        : "👁️ Ocultar barcos";
+    }
+
+    function changeBoardConfig() {
+      gridSize = parseInt(document.getElementById("gridSizeSelect").value, 10);
+      axisMode = document.getElementById("axisModeSelect").value;
+      document.getElementById("seedGroup").style.display = axisMode === "11-99" ? "flex" : "none";
+      document.documentElement.style.setProperty("--grid-n", gridSize);
+      initLabels();
+      resetGame();
+    }
+
+    function setMode(newMode) {
+      mode = newMode;
+      document.getElementById("btnModeManual").classList.toggle("active", mode === "manual");
+      document.getElementById("btnModeBot").classList.toggle("active", mode === "bot");
+      resetGame();
+    }
+
+    function resetGame() {
+      myShips = [];
+      botShips = [];
+      myMarks = createEmptyMatrix(0);
+      enemyMarks = createEmptyMatrix(0);
+      selectedShipId = "buque";
+      rotation = 0;
+      botStarted = false;
+      gameOver = false;
+      playerTurn = true;
+      botTargetsQueue = [];
+      setStatus('Elige un barco arriba y colócalo en "MI FLOTA" (gíralo con 🔄 o clic derecho).');
+      renderAll();
+    }
+
+    function setStatus(msg) {
+      document.getElementById("statusText").textContent = msg;
+    }
+
+    function renderAll() {
+      renderShipSelector();
+      renderGrids();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key.toLowerCase() === "r") rotateShip();
+    });
+
+    initLabels();
+    resetGame();
+  </script>
+</body>
+</html>
